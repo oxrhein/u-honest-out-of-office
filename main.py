@@ -76,6 +76,14 @@ def main() -> None:
     # Byte-exact: the file must hold the line and nothing else — no
     # trailing newline, no BOM, no padding.
     assert target.stat().st_size == len(ENTRY_TEXT.encode("utf-8"))
+    # Byte-level read-back: text equality alone cannot catch a BOM or
+    # a stray carriage return, so compare the raw bytes as well.
+    raw = target.read_bytes()
+    assert raw == ENTRY_TEXT.encode("utf-8"), (
+        "entry.txt bytes must equal the line encoded as UTF-8"
+    )
+    assert b"\r" not in raw, "entry must not contain a carriage return"
+    assert not raw.startswith(b"\xef\xbb\xbf"), "entry must have no BOM"
 
 
 if __name__ == "__main__":
